@@ -31,6 +31,7 @@ def _get_float(name: str, default: float) -> float:
 
 
 class Settings:
+    llm_mode: str = os.getenv("LLM_MODE", "ollama")  # "ollama" or "stub"
     llm_model: str = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
     llm_temperature: float = _get_float("OLLAMA_TEMPERATURE", 0.0)
     retriever_k: int = _get_int("RETRIEVER_K", 5)
@@ -44,6 +45,7 @@ class Settings:
     shot_data_csv: Path = Path(
         os.getenv("SHOT_DATA_CSV", BASE_DIR / "data" / "shot_data.csv")
     )
+    eval_runs_dir: Path = Path(os.getenv("EVAL_RUNS_DIR", PROJECT_ROOT / "eval_runs"))
     shot_corpus_jsonl: Path = Path(
         os.getenv("SHOT_CORPUS_JSONL", BASE_DIR / "rag" / "shot_corpus.jsonl")
     )

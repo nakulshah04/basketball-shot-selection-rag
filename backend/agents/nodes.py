@@ -1,18 +1,14 @@
-from langchain_core.messages import SystemMessage, HumanMessage
-from langchain_ollama import ChatOllama
-import os
+from functools import lru_cache
 
-from backend.config import get_settings
+from langchain_core.messages import HumanMessage, SystemMessage
+
+from backend.llm import get_llm
 from backend.utils.json_utils import normalize_critique, normalize_decision
 
-settings = get_settings()
 
-llm = ChatOllama(
-    model=settings.llm_model,
-    temperature=settings.llm_temperature,
-)
-
-os.environ["TOKENIZERS_PARALLELISM"] = "false"
+@lru_cache
+def _llm():
+    return get_llm()
 
 def decision_node(state):
     messages = [
@@ -24,7 +20,7 @@ def decision_node(state):
             )
         )
     ]
-    response = llm.invoke(messages)
+    response = _llm().invoke(messages)
     state["decision"] = normalize_decision(response.content)
     return state
 
@@ -38,6 +34,6 @@ def critic_node(state):
             )
         )
     ]
-    response = llm.invoke(messages)
+    response = _llm().invoke(messages)
     state["critique"] = normalize_critique(response.content)
     return state
