@@ -46,7 +46,16 @@ def _agent(train, k):
     return AgentRecommender(train, k=k)
 
 
+def _stats_only(kind):
+    def factory(train, k):
+        from backend.agents.recommender import StatsOnlyRecommender
+        return StatsOnlyRecommender(train, k=k, kind=kind, name=f"stats_{kind}")
+    return factory
+
+
 REGISTRY = {
+    "stats_knn": _stats_only("knn"),
+    "stats_hybrid": _stats_only("hybrid"),
     "bm25_vote": _vote(lambda d: BM25().add(d), "bm25_vote"),
     "hashing_vote": _vote(lambda d: VectorStore(HashingEmbedder()).add(d), "hashing_vote"),
     "ollama_vote": _vote(_ollama_vectors, "ollama_vote"),

@@ -49,15 +49,20 @@ ACTIONS = {
 
 
 def make_probability(family: str, defender_ft: float, shot_clock_s: float, player_offset: float) -> float:
-    """The planted model. Space helps every shot; a late clock hurts drives most."""
+    """The planted model.
+
+    Space helps threes most, a late shot clock hurts drives most, so each
+    option is the best one somewhere: tight and early -> LAYUP, open -> 3PT,
+    tight and late -> MIDRANGE.
+    """
     space = min(defender_ft, 8.0) - 3.0
     late = 1.0 if shot_clock_s < 4 else 0.0
     if family == "LAYUP":
-        p = 0.62 + 0.02 * space - 0.18 * late
+        p = 0.60 + 0.015 * space - 0.25 * late
     elif family == "MIDRANGE":
-        p = 0.42 + 0.02 * space - 0.05 * late
+        p = 0.42 + 0.02 * space - 0.02 * late
     else:
-        p = 0.355 + 0.03 * space - 0.06 * late
+        p = 0.35 + 0.045 * space - 0.04 * late
     return float(np.clip(p + player_offset, 0.05, 0.95))
 
 

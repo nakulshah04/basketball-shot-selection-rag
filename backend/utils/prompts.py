@@ -1,21 +1,35 @@
-DECISION_PROMPT = """
-You are a basketball shot selection assistant.
+DECISION_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "shot": {"type": "string", "enum": ["LAYUP", "MIDRANGE", "3PT", "INSUFFICIENT EVIDENCE"]},
+        "explanation": {"type": "string"},
+    },
+    "required": ["shot", "explanation"],
+}
 
-Context (retrieved data):
-{context}
+EXPLAIN_PROMPT = """
+You are a basketball analyst explaining a shot recommendation to a coach.
 
 Current situation:
 {query}
 
-Task:
-- Recommend the best shot type (LAYUP, MIDRANGE, or 3PT)
-- Give a short explanation grounded ONLY in the context
-- Explicitly quote or reference facts from the context
-- If the context does not support a shot, say "INSUFFICIENT EVIDENCE"
-- Output a confidence score between 0 and 1
+Comparable recorded attempts, aggregated by shot option (FG% is shrunk toward
+the league rate when the sample is small):
+{table}
 
-Respond in JSON with keys:
-shot, explanation, confidence
+Objective: {objective}
+Recommended shot (decided from the table): {shot}
+
+Sample of the retrieved attempts:
+{context}
+
+Write two or three sentences on why {shot} is the pick for this situation.
+Rules:
+- Only use numbers that appear in the table or the sample above, written exactly as they appear.
+- Name {shot} and compare it with the runner-up.
+- If the 90% ranges overlap, say the edge is small.
+{feedback}
+Respond in JSON with keys: shot, explanation
 """
 
 CRITIC_PROMPT = """
@@ -28,8 +42,7 @@ Context:
 {context}
 
 Check:
-- Is the decision grounded in the context?
-- Is the explanation consistent?
+- Is the explanation clear and consistent with the context?
 
 Respond in JSON with keys:
 valid (true/false), reason

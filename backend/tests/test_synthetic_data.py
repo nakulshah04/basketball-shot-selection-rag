@@ -12,7 +12,7 @@ def test_planted_signal_changes_the_best_shot():
     best = lambda d, clock: max(SHOT_OPTIONS, key=lambda f: expected_points(f, d, clock))
     assert best(1.0, 15) == "LAYUP"  # tight defense: attack the rim
     assert best(8.0, 15) == "3PT"  # wide open: take the three
-    assert best(1.0, 15) != best(8.0, 15)
+    assert best(1.0, 2) == "MIDRANGE"  # tight and late: pull up
 
 
 def test_tight_defense_lowers_make_rate_in_generated_rows():

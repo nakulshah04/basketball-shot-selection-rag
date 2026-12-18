@@ -51,12 +51,15 @@ def faithfulness(explanation: str, evidence_text: str) -> float:
 def summarize(results: list[dict]) -> dict:
     """Aggregate per-case results of one recommender into one row of metrics."""
     answered = [r for r in results if r["shot"] != "INSUFFICIENT EVIDENCE"]
+    # agreement on cases where held-out data clearly separates the top two options
+    decisive = [r for r in answered if r.get("decisive", True)]
     latencies = [r["latency_s"] for r in results]
     summary = {
         "cases": len(results),
         "answered": len(answered),
         "abstention_rate": round(1 - len(answered) / len(results), 4) if results else 0.0,
         "agreement": round(mean(r["correct"] for r in answered), 4) if answered else 0.0,
+        "decisive_agreement": round(mean(r["correct"] for r in decisive), 4) if decisive else 0.0,
         "mean_regret": round(mean(r["regret"] for r in answered), 4) if answered else 0.0,
         "brier": round(mean((r["confidence"] - float(r["correct"])) ** 2 for r in answered), 4) if answered else 0.0,
         "faithfulness": round(mean(r["faithfulness"] for r in results), 4) if results else 0.0,

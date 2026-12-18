@@ -55,6 +55,7 @@ def evaluate(recommender, cases, k: int) -> list[dict]:
             "recommender": recommender.name,
             "case_id": case.case_id,
             "best_shot": case.best_shot,
+            "decisive": case.decisive,
             "shot": rec.shot,
             "correct": rec.shot == case.best_shot,
             "regret": round(best_pps - case.points_per_shot[rec.shot], 4) if answered else None,
@@ -85,8 +86,8 @@ def previous_summaries(runs_dir: Path) -> dict:
 
 
 def print_table(summaries: dict, previous: dict) -> None:
-    columns = ["agreement", "mean_regret", "brier", "faithfulness", "abstention_rate", "recall_at_k", "latency_p95_s"]
-    print(f"\n{'recommender':<18}" + "".join(f"{c:>16}" for c in columns))
+    columns = ["agreement", "decisive_agreement", "mean_regret", "brier", "faithfulness", "abstention_rate", "recall_at_k", "latency_p95_s"]
+    print(f"\n{'recommender':<18}" + "".join(f"{c[:15]:>16}" for c in columns))
     for name, summary in summaries.items():
         cells = []
         for column in columns:
@@ -103,6 +104,8 @@ def print_table(summaries: dict, previous: dict) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", type=Path, default=settings.shot_data_csv)
+    parser.add_argument("--synthetic", type=int, default=None,
+                        help="Generate N synthetic rows instead of reading --data (bigger buckets, steadier labels).")
     parser.add_argument("--recommenders", default="league_best")
     parser.add_argument("--k", type=int, default=50)
     parser.add_argument("--min-attempts", type=int, default=15)
@@ -110,12 +113,18 @@ def main() -> None:
     parser.add_argument("--runs-dir", type=Path, default=settings.eval_runs_dir)
     args = parser.parse_args()
 
-    shots = load_shots(args.data)
+    if args.synthetic:
+        from backend.data.generate_data import generate
+        shots = generate(n=args.synthetic)
+        args.data = Path(f"synthetic:{args.synthetic}")
+    else:
+        shots = load_shots(args.data)
     train, test = split_by_date(shots)
     cases = build_cases(train, test, min_attempts=args.min_attempts)[: args.limit]
     if not cases:
         raise SystemExit("No evaluation cases: lower --min-attempts or use more data.")
-    print(f"{len(train):,} training shots, {len(test):,} held-out shots, {len(cases)} cases")
+    decisive = sum(case.decisive for case in cases)
+    print(f"{len(train):,} training shots, {len(test):,} held-out shots, {len(cases)} cases ({decisive} decisive)")
 
     previous = previous_summaries(args.runs_dir)
     args.runs_dir.mkdir(parents=True, exist_ok=True)

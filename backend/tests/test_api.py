@@ -4,9 +4,10 @@ from backend import app as app_module
 
 
 def test_decision_endpoint_returns_structured_evidence(monkeypatch):
-    monkeypatch.setattr(app_module, "run_agent", lambda query: {
+    monkeypatch.setattr(app_module, "run_agent", lambda query, situation=None: {
         "decision": {"shot": "3PT", "explanation": "Open look.", "confidence": 0.8},
         "critique": {"valid": True, "reason": "Grounded."},
+        "stats": [],
         "evidence": [{
             "source": "NBA Stats", "source_id": "1", "player": "A Player",
             "location": "Left Corner 3", "shot_type": "3PT Field Goal",

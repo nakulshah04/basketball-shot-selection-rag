@@ -31,6 +31,7 @@ class EvalCase:
     points_per_shot: dict[str, float]
     attempts: dict[str, int]
     comparable_ids: set[str] = field(default_factory=set)
+    decisive: bool = True  # the best option beats the runner-up beyond noise
 
 
 def split_by_date(shots: pd.DataFrame, test_fraction: float = 0.3) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -69,6 +70,10 @@ def build_cases(
             "location": "top of key",
         }
         case_id = "|".join(str(v) for v in bucket_values)
+        ranked = sorted(SHOT_OPTIONS, key=pps.get, reverse=True)
+        variance = group.groupby("shot_family")["points"].var()
+        se = (variance[ranked[0]] / attempts[ranked[0]] + variance[ranked[1]] / attempts[ranked[1]]) ** 0.5
+        decisive = bool(pps[ranked[0]] - pps[ranked[1]] > 1.645 * se)
         cases.append(EvalCase(
             case_id=case_id,
             situation=situation,
@@ -77,5 +82,6 @@ def build_cases(
             points_per_shot=pps,
             attempts=attempts,
             comparable_ids=set(train.loc[mask, "source_id"].astype(str)),
+            decisive=decisive,
         ))
     return cases

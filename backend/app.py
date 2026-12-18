@@ -15,12 +15,13 @@ def health_check():
 
 @app.post("/api/decisions", response_model=DecisionResponse)
 async def make_decision(situation: GameSituation):
-    result = await asyncio.to_thread(run_agent, situation.to_query())
+    result = await asyncio.to_thread(run_agent, situation.to_query(), situation.model_dump(exclude_none=True))
     return {
         "situation": situation,
         "decision": result["decision"],
         "critique": result["critique"],
         "evidence": result["evidence"],
+        "stats": result.get("stats", []),
     }
 
 @app.websocket("/ws/realtime")
