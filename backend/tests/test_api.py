@@ -14,8 +14,18 @@ def test_decision_endpoint_returns_structured_evidence(monkeypatch):
         }],
     })
     response = TestClient(app_module.app).post("/api/decisions", json={
-        "time_remaining": 8, "score_diff": -2,
-        "defender_distance": 3.0, "location": "left wing",
+        "shot_clock": 8, "score_diff": -2,
+        "defender_distance_ft": 6.0, "location": "left wing",
     })
     assert response.status_code == 200
     assert response.json()["evidence"][0]["source_id"] == "1"
+
+
+def test_legacy_situation_fields_are_converted():
+    from backend.api.schemas import GameSituation
+
+    situation = GameSituation(time_remaining=30, score_diff=1, defender_distance=1.0, location="left wing")
+    assert situation.shot_clock == 24
+    assert situation.defender_distance_ft == 3.3
+    assert situation.side == "left"
+    assert situation.buckets()["defender_bucket"] == "2-4 ft"

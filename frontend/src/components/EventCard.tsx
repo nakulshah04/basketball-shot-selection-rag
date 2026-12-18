@@ -10,7 +10,7 @@ export default function EventCard({ event }: { event: GameEvent }) {
       <div className="stat-grid">
         <div>
           <span>Shot Clock</span>
-          <strong>{event.time_remaining}s</strong>
+          <strong>{Math.round(event.shot_clock)}s</strong>
         </div>
         <div>
           <span>Score Diff</span>
@@ -20,7 +20,7 @@ export default function EventCard({ event }: { event: GameEvent }) {
         </div>
         <div>
           <span>Defender</span>
-          <strong>{event.defender_distance}m</strong>
+          <strong>{event.defender_distance_ft.toFixed(1)} ft</strong>
         </div>
       </div>
     </section>

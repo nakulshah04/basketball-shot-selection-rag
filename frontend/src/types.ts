@@ -1,8 +1,11 @@
 export interface GameEvent {
-  time_remaining: number;
+  shot_clock: number;
   score_diff: number;
-  defender_distance: number;
+  defender_distance_ft: number;
   location: string;
+  period?: number | null;
+  game_clock?: number | null;
+  player?: string | null;
 }
 
 export interface Decision {

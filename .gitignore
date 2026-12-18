@@ -6,3 +6,7 @@ backend/rag/shot_corpus.jsonl
 backend/data/nba_shots_*.csv
 frontend/node_modules/
 frontend/dist/
+backend/data/nba_shots_raw_*.csv
+backend/data/nba_tracking_splits_*.csv
+backend/data/pbp_cache/
+eval_runs/

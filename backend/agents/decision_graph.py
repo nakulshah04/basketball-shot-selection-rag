@@ -64,8 +64,8 @@ def run_agent(query):
             "source": str(doc.metadata.get("source", "unknown")),
             "source_id": str(doc.metadata.get("source_id", "unknown")),
             "player": str(doc.metadata.get("player", "unknown")),
-            "location": str(doc.metadata.get("location", "unknown")),
-            "shot_type": str(doc.metadata.get("shot_type", "unknown")),
+            "location": str(doc.metadata.get("zone", "unknown")),
+            "shot_type": str(doc.metadata.get("shot_family", "unknown")),
             "made": bool(doc.metadata.get("made", False)),
             "text": doc.page_content,
         }
