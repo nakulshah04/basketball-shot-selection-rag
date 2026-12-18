@@ -40,6 +40,7 @@ class ShotDecision:
     objective: str
     reason: str
     table: list[OptionStats]
+    basis: str = "comparable attempts across the league"
 
     def table_dicts(self) -> list[dict]:
         return [asdict(row) for row in self.table]
@@ -119,6 +120,31 @@ def option_table(
             adjusted_by=adjusted_by,
         ))
     return table
+
+
+MIN_PLAYER_ATTEMPTS = 20
+
+
+def player_aware_table(
+    hits_metadata: list[dict],
+    priors: dict[str, float],
+    situation: dict | None = None,
+    adjuster: TrackingAdjuster | None = None,
+) -> tuple[list[OptionStats], str]:
+    """League table first; if the shooter has enough comparable attempts, shrink theirs toward it.
+
+    Two levels of shrinkage: league rate -> comparable situations -> this player.
+    """
+    situation = situation or {}
+    general = option_table(hits_metadata, priors, situation, adjuster)
+    player = situation.get("player")
+    if not player:
+        return general, "comparable attempts across the league"
+    own = [m for m in hits_metadata if m.get("player") == player]
+    if len(own) < MIN_PLAYER_ATTEMPTS:
+        return general, f"comparable league attempts (only {len(own)} by {player})"
+    situational_priors = {row.shot: row.fg for row in general}
+    return option_table(own, situational_priors, situation), f"{player}'s comparable attempts, shrunk toward the league"
 
 
 def _phi(z: float) -> float:

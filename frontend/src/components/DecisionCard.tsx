@@ -1,11 +1,13 @@
-import type { Decision, Critique } from "../types";
+import type { Decision, Critique, Preview } from "../types";
 
 export default function DecisionCard({
   decision,
   critique,
+  preview,
 }: {
   decision?: Decision;
   critique?: Critique;
+  preview?: Preview;
 }) {
   return (
     <section className="panel decision-panel">
@@ -18,7 +20,15 @@ export default function DecisionCard({
         )}
       </div>
 
-      {!decision ? (
+      {!decision && preview ? (
+        <>
+          <div className="decision-main">
+            <strong>{preview.shot}</strong>
+            <span>{Math.round(preview.confidence * 100)}% confidence</span>
+          </div>
+          <p className="muted">Writing the explanation...</p>
+        </>
+      ) : !decision ? (
         <p className="muted">Waiting for the first decision...</p>
       ) : (
         <>

@@ -104,6 +104,7 @@ LOCATION_ALIASES = {
     "right corner": ("right", "Right Corner 3"),
     "left elbow": ("left", "Mid-Range"),
     "right elbow": ("right", "Mid-Range"),
+    "free throw line": ("center", "Mid-Range"),
     "left baseline": ("left", "Mid-Range"),
     "right baseline": ("right", "Mid-Range"),
 }
@@ -195,3 +196,16 @@ def validate(frame: pd.DataFrame) -> pd.DataFrame:
 def load_shots(path) -> pd.DataFrame:
     frame = pd.read_csv(path, dtype={"game_id": str, "source_id": str})
     return validate(frame)
+
+
+def location_words(zone: str, side: str) -> str:
+    """The inverse of ``resolve_location``: an NBA zone and side as dashboard words."""
+    if zone == "Restricted Area":
+        return "rim"
+    if zone == "In The Paint (Non-RA)":
+        return "paint"
+    if zone == "Mid-Range":
+        return {"left": "left elbow", "right": "right elbow"}.get(side, "free throw line")
+    if zone in ("Left Corner 3", "Right Corner 3"):
+        return "left corner" if zone.startswith("Left") else "right corner"
+    return {"left": "left wing", "right": "right wing"}.get(side, "top of key")

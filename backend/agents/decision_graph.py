@@ -113,6 +113,7 @@ def run_agent(query: str, situation: dict | None = None, pipeline: Pipeline | No
     shot_decision = result["shot_decision"]
     result["stats"] = shot_decision.table_dicts()
     result["objective"] = shot_decision.objective
+    result["basis"] = shot_decision.basis
     result["evidence"] = [
         {
             "source": str(hit.metadata.get("source", "unknown")),
@@ -128,3 +129,19 @@ def run_agent(query: str, situation: dict | None = None, pipeline: Pipeline | No
         for hit in result["hits"][:10]
     ]
     return result
+
+
+def quick_decision(situation: dict, pipeline: Pipeline | None = None) -> dict:
+    """Numbers only, no model: what the dashboard shows while the explanation is written."""
+    from backend.api.schemas import GameSituation
+    from backend.reasoning.shot_stats import decide, player_aware_table
+
+    pipeline = pipeline or default_pipeline()
+    query = GameSituation(**situation).to_query()
+    hits = pipeline.retriever.search(query, k=pipeline.k, situation=situation)
+    table, basis = player_aware_table([h.metadata for h in hits], pipeline.priors, situation, pipeline.adjuster)
+    decision = decide(table, situation)
+    return {
+        "shot": decision.shot, "confidence": decision.confidence, "objective": decision.objective,
+        "basis": basis, "stats": decision.table_dicts(),
+    }

@@ -8,7 +8,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 
 from backend.llm import get_llm
 from backend.reasoning.checks import check_decision
-from backend.reasoning.shot_stats import decide, option_table, table_markdown, template_explanation
+from backend.reasoning.shot_stats import decide, player_aware_table, table_markdown, template_explanation
 from backend.utils.json_utils import normalize_critique, safe_json_parse
 from backend.utils.prompts import CRITIC_PROMPT, DECISION_SCHEMA, EXPLAIN_PROMPT
 
@@ -34,8 +34,9 @@ def make_retrieve_node(retriever, k: int):
 
 def make_stats_node(priors, adjuster=None):
     def stats_node(state):
-        table = option_table([hit.metadata for hit in state["hits"]], priors, state.get("situation"), adjuster)
+        table, basis = player_aware_table([hit.metadata for hit in state["hits"]], priors, state.get("situation"), adjuster)
         state["shot_decision"] = decide(table, state.get("situation"))
+        state["shot_decision"].basis = basis
         state["table"] = table_markdown(table)
         state["evidence_text"] = state["table"] + "\n" + state["context"]
         return state
@@ -49,7 +50,7 @@ def explain_node(state):
         return state
     feedback = state.get("feedback", "")
     prompt = EXPLAIN_PROMPT.format(
-        query=state["query"], table=state["table"], objective=shot_decision.objective,
+        query=state["query"], table=state["table"] + f"\n(Based on {state['shot_decision'].basis}.)", objective=shot_decision.objective,
         shot=shot_decision.shot, context=state["context"],
         feedback=f"- Your last answer was rejected: {feedback}" if feedback else "",
     )

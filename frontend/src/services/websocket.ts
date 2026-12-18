@@ -15,8 +15,15 @@ export function connectWebSocket({
   onMessage,
   onOpen,
 }: WebSocketHandlers) {
-  const wsUrl = import.meta.env.VITE_WS_URL ?? DEFAULT_WS_URL;
-  const ws = new WebSocket(wsUrl);
+  const base = import.meta.env.VITE_WS_URL ?? DEFAULT_WS_URL;
+  // ?mode=replay&game_id=... on the dashboard URL is passed through to the stream
+  const params = new URLSearchParams(window.location.search);
+  const url = new URL(base);
+  for (const key of ["mode", "game_id"]) {
+    const value = params.get(key);
+    if (value) url.searchParams.set(key, value);
+  }
+  const ws = new WebSocket(url.toString());
 
   ws.onopen = () => {
     onOpen?.();

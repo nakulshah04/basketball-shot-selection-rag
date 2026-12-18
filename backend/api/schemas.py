@@ -22,6 +22,7 @@ class GameSituation(BaseModel):
     game_clock: float | None = Field(default=None, ge=0, le=720, description="Seconds left in the period.")
     period: int | None = Field(default=None, ge=1, le=10)
     player: str | None = Field(default=None, max_length=80)
+    exclude_game_id: str | None = Field(default=None, description="Replay only: leave this game out of retrieval.")
 
     @model_validator(mode="before")
     @classmethod

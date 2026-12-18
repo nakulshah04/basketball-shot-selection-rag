@@ -46,6 +46,7 @@ class FeatureKNN:
         )
         self.scales = np.array([scale for _, scale in self.features.values()])
         self.players = np.array([str(d["metadata"].get("player", "")) for d in self.docs])
+        self.games = np.array([str(d["metadata"].get("game_id", "")) for d in self.docs])
         return self
 
     def search(self, query: str = "", k: int = 5, situation: dict | None = None) -> list[Hit]:
@@ -67,6 +68,9 @@ class FeatureKNN:
             if field in situation:
                 values = np.array([d["metadata"].get(field) for d in self.docs], dtype=object)
                 mask &= values == situation[field]
+        if situation.get("exclude_game_id"):
+            # replaying a game: never retrieve shots from the game being replayed
+            mask &= self.games != str(situation["exclude_game_id"])
         candidates = np.flatnonzero(mask)
         top = candidates[np.argsort(distance[candidates], kind="stable")[:k]]
         return [
